@@ -14,3 +14,30 @@ stages:
     - summarize.py
     outs:
     - reports/summary.json
+  train_wine:
+    cmd: >-
+      uv run mlops-homework
+      --epochs ${train.epochs}
+      --seed ${train.seed}
+      --hidden-features ${train.hidden_features}
+      --learning-rate ${train.learning_rate}
+      --batch-size ${train.batch_size}
+      --output-dir outputs/wine
+      --track
+      --run-name dvc-wine
+    deps:
+      - src/mlops_homework
+      - pyproject.toml
+      - uv.lock
+    params:
+      - train.epochs
+      - train.seed
+      - train.hidden_features
+      - train.learning_rate
+      - train.batch_size
+    outs:
+      - outputs/wine/model.pt
+      - outputs/wine/history.json
+    metrics:
+      - outputs/wine/metrics.json:
+          cache: false
