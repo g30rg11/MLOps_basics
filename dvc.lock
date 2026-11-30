@@ -36,3 +36,41 @@ stages:
       hash: md5
       md5: cd657a8092a4459b7c972fb0079e0860
       size: 56
+  train_wine:
+    cmd: uv run mlops-homework --epochs 20 --seed 42 --hidden-features 32 
+      --learning-rate 0.01 --batch-size 32 --output-dir outputs/wine --track 
+      --run-name dvc-wine
+    deps:
+    - path: pyproject.toml
+      hash: md5
+      md5: fb552df96c6170f37708f043b8418ce0
+      size: 534
+    - path: src/mlops_homework
+      hash: md5
+      md5: 405443593db0017192f77bc2728fcac4.dir
+      size: 36240
+      nfiles: 12
+    - path: uv.lock
+      hash: md5
+      md5: 37fb80a01e0d8ff3cca83ff063b7460b
+      size: 823362
+    params:
+      params.yaml:
+        train.batch_size: 32
+        train.epochs: 20
+        train.hidden_features: 32
+        train.learning_rate: 0.01
+        train.seed: 42
+    outs:
+    - path: outputs/wine/history.json
+      hash: md5
+      md5: a5cb3bca08447a9b9b2f8f43d4e3689a
+      size: 1366
+    - path: outputs/wine/metrics.json
+      hash: md5
+      md5: b611fb3c184cf9c8cace20d198ff679e
+      size: 192
+    - path: outputs/wine/model.pt
+      hash: md5
+      md5: 08635ec784ccbcc0f29aef6b136c559b
+      size: 5181

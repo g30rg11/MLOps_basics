@@ -1,0 +1,9 @@
+{
+  "epochs": 20,
+  "seed": 42,
+  "train_samples": 142,
+  "test_samples": 36,
+  "train_loss": 0.0034345127691344265,
+  "loss": 0.05207895194810893,
+  "accuracy": 0.9722222222222222
+}

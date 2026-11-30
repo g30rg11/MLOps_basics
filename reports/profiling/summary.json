@@ -1,0 +1,19 @@
+{
+  "seed": 42,
+  "hidden_features": 32,
+  "learning_rate": 0.01,
+  "batch_size": 32,
+  "warmup_epochs": 1,
+  "profiled_epochs": 3,
+  "train_losses": [
+    0.5662547035116545,
+    0.2891889535625216,
+    0.14560664849172175
+  ],
+  "last_batch_gradient_norms": {
+    "block.linear.weight": 0.0775606632232666,
+    "block.linear.bias": 0.02452348917722702,
+    "output.weight": 0.10632205754518509,
+    "output.bias": 0.018207760527729988
+  }
+}
