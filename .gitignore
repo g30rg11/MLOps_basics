@@ -11,3 +11,8 @@ build/
 .coverage.*
 htmlcov/
 artifacts/
+# MLflow
+mlflow.db
+mlflow.db-*
+mlartifacts/
+mlruns/
