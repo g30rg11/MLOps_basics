@@ -260,6 +260,42 @@ docker run --rm --mount "type=bind,source=$resultsDir,target=/app/artifacts" mlo
 после удаления контейнера. Запуск на 20 эпохах дал
 accuracy 0.9444 на тестовой выборке.
 
+## Docker Compose
+
+Compose запускает два сервиса:
+- `mlflow`;
+- `training` — обучение модели Wine с отправкой результатов в MLflow.
+
+Запуск сервера:
+
+```powershell
+docker compose up -d --build mlflow
+```
+
+Интерфейс MLflow: http://localhost:5000.
+
+Запуск обучения:
+
+```powershell
+New-Item -ItemType Directory -Force artifacts\compose | Out-Null
+docker compose run --rm training
+```
+
+Сервис обучения ожидает готовности MLflow через healthcheck.
+Внутри сети Docker используется адрес `http://mlflow:5000`.
+
+Результаты обучения сохраняются в `artifacts/compose`.
+База и артефакты MLflow хранятся в именованном хранилище `mlflow-data`.
+
+Остановка:
+
+```powershell
+docker compose down
+```
+
+Проверено: обучение на 20 эпохах даёт test accuracy 0.9444.
+Удаления и повторного создания контейнера не влияет на результаты эксперимента, они остаются неизменными.
+
 ## Выполненные задания
 
 - [x] **ДЗ 1:** создан Python-проект с uv, настроены Ruff и ty,
@@ -288,3 +324,4 @@ accuracy 0.9444 на тестовой выборке.
 - [x] **ДЗ 8:** развернут Docker-контейнер и создан его образ для обучения модели Wine,
   настроены CPU-зависимости и сохранение результатов через bind mount,
   успешно выполнено обучение внутри контейнера.
+- [x] **ДЗ 9:** настроен Docker Compose для MLflow и обучения.
