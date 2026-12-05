@@ -5,16 +5,16 @@ stages:
     deps:
     - path: calculate.py
       hash: md5
-      md5: e9ff0360e7193f793f7bb9b2dfda3506
-      size: 785
+      md5: d9b01f910bd55af4615f3fa03faa3037
+      size: 756
     - path: data/substances.csv
       hash: md5
       md5: ef22cfa04f112986a4fabfefb1a25720
       size: 106
     - path: main.py
       hash: md5
-      md5: 5350950de821b89544a52396b7802c1d
-      size: 627
+      md5: 638fbbd1947a5f9685679bf3fba53534
+      size: 605
     outs:
     - path: data/results.csv
       hash: md5
@@ -29,8 +29,8 @@ stages:
       size: 67
     - path: summarize.py
       hash: md5
-      md5: 79c7cb1e9fb88c2f688ba5369e742a50
-      size: 664
+      md5: 35e8da28802cb5c6484953de38757ada
+      size: 638
     outs:
     - path: reports/summary.json
       hash: md5
@@ -43,17 +43,17 @@ stages:
     deps:
     - path: pyproject.toml
       hash: md5
-      md5: fb552df96c6170f37708f043b8418ce0
-      size: 534
+      md5: abe0c649ddbe17ae2802fb1cdafea7cd
+      size: 626
     - path: src/mlops_homework
       hash: md5
-      md5: 405443593db0017192f77bc2728fcac4.dir
-      size: 36240
-      nfiles: 12
+      md5: 5a361dd533e46c9c084eb10bef456b44.dir
+      size: 57584
+      nfiles: 18
     - path: uv.lock
       hash: md5
-      md5: 37fb80a01e0d8ff3cca83ff063b7460b
-      size: 823362
+      md5: 63e62982d826b4db250a81ec95dd4f3d
+      size: 846804
     params:
       params.yaml:
         train.batch_size: 32
@@ -74,3 +74,40 @@ stages:
       hash: md5
       md5: 08635ec784ccbcc0f29aef6b136c559b
       size: 5181
+  export_wine:
+    cmd: uv run python -m mlops_homework.export_onnx --checkpoint 
+      outputs/wine/model.pt --output outputs/onnx/wine.onnx
+    deps:
+    - path: outputs/wine/model.pt
+      hash: md5
+      md5: 08635ec784ccbcc0f29aef6b136c559b
+      size: 5181
+    - path: pyproject.toml
+      hash: md5
+      md5: abe0c649ddbe17ae2802fb1cdafea7cd
+      size: 626
+    - path: src/mlops_homework/export_onnx.py
+      hash: md5
+      md5: 7737aab808bdb4c6312c2a0612f85f8f
+      size: 3621
+    - path: src/mlops_homework/inference.py
+      hash: md5
+      md5: 7b9cdc8e6fa083afc2300aa8d5a30d94
+      size: 1458
+    - path: src/mlops_homework/model.py
+      hash: md5
+      md5: 4477b102216e2acad296a3e2cb7435d0
+      size: 865
+    - path: uv.lock
+      hash: md5
+      md5: 63e62982d826b4db250a81ec95dd4f3d
+      size: 846804
+    outs:
+    - path: outputs/onnx/wine.onnx
+      hash: md5
+      md5: 77b54c2b6a8766b796b1f9ef2dbd844e
+      size: 11174
+    - path: outputs/onnx/wine.validation.json
+      hash: md5
+      md5: d4c0845c38548d9adf4088ec184161f9
+      size: 539
