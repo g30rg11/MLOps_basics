@@ -41,3 +41,19 @@ stages:
     metrics:
       - outputs/wine/metrics.json:
           cache: false
+  export_wine:
+    cmd: >-
+      uv run python -m mlops_homework.export_onnx
+      --checkpoint outputs/wine/model.pt
+      --output outputs/onnx/wine.onnx
+    deps:
+      - outputs/wine/model.pt
+      - src/mlops_homework/inference.py
+      - src/mlops_homework/model.py
+      - src/mlops_homework/export_onnx.py
+      - pyproject.toml
+      - uv.lock
+    outs:
+      - outputs/onnx/wine.onnx
+      - outputs/onnx/wine.validation.json:
+          cache: false

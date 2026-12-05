@@ -1,0 +1,20 @@
+{
+  "checkpoint_sha256": "d2f8cfc38e1f4e3f2031baf833e15f66f6ede4b8d3f117d619bc7b188d434e5b",
+  "onnx_sha256": "9682df629779fa770c8110379492a9475f34990e0d2192403b961ef766b2115d",
+  "input_name": "features",
+  "input_dtype": "float64",
+  "input_features": 13,
+  "output_name": "logits",
+  "output_classes": 3,
+  "normalization_included": true,
+  "checked_batch_sizes": [
+    1,
+    8,
+    36,
+    178
+  ],
+  "max_abs_difference": 1.9073486328125e-06,
+  "rtol": 1e-05,
+  "atol": 1e-05,
+  "class_predictions_match": true
+}
