@@ -231,6 +231,35 @@ uv run dvc push
 Добавлены тест нормализации и интеграционный тест экспорта.
 Всего пройдены 42 тестовых случая.
 
+## Запуск в Docker
+
+Образ использует Python 3.12 и CPU-версию PyTorch.
+Зависимости устанавливаются через uv из uv.lock.
+
+Сборка образа:
+
+```powershell
+docker build -t mlops-wine:hw8 .
+```
+
+Запуск обучения из PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force artifacts\docker | Out-Null
+$resultsDir = (Resolve-Path artifacts\docker).Path
+
+docker run --rm --mount "type=bind,source=$resultsDir,target=/app/artifacts" mlops-wine:hw8
+```
+
+После обучения в `artifacts/docker` сохраняются:
+- `model.pt` — веса модели и параметры нормализации;
+- `metrics.json` — итоговые метрики;
+- `history.json` — история обучения.
+
+Папка подключается через bind mount, поэтому результаты остаются
+после удаления контейнера. Запуск на 20 эпохах дал
+accuracy 0.9444 на тестовой выборке.
+
 ## Выполненные задания
 
 - [x] **ДЗ 1:** создан Python-проект с uv, настроены Ruff и ty,
@@ -256,3 +285,6 @@ uv run dvc push
   Реализован экспорт в ONNX с нормализацией и динамическим батчем,
   проверено совпадение предсказаний с PyTorch.
   Экспорт включён в DVC-пайплайн, добавлены тесты.
+- [x] **ДЗ 8:** развернут Docker-контейнер и создан его образ для обучения модели Wine,
+  настроены CPU-зависимости и сохранение результатов через bind mount,
+  успешно выполнено обучение внутри контейнера.
