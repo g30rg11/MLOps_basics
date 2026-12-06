@@ -43,17 +43,17 @@ stages:
     deps:
     - path: pyproject.toml
       hash: md5
-      md5: abe0c649ddbe17ae2802fb1cdafea7cd
-      size: 626
+      md5: c7e78c9d86ccc57c2c450ae46652ccfa
+      size: 803
     - path: src/mlops_homework
       hash: md5
-      md5: 5a361dd533e46c9c084eb10bef456b44.dir
-      size: 57584
-      nfiles: 18
+      md5: f56dceb01911e41edd7a4c67aeda5e19.dir
+      size: 52336
+      nfiles: 17
     - path: uv.lock
       hash: md5
-      md5: 63e62982d826b4db250a81ec95dd4f3d
-      size: 846804
+      md5: 35dda338e6ac3295d5cc0e4b1e18de4d
+      size: 733572
     params:
       params.yaml:
         train.batch_size: 32
@@ -64,15 +64,15 @@ stages:
     outs:
     - path: outputs/wine/history.json
       hash: md5
-      md5: a5cb3bca08447a9b9b2f8f43d4e3689a
-      size: 1366
+      md5: 71931805ba83a83de95abab724b476c8
+      size: 1363
     - path: outputs/wine/metrics.json
       hash: md5
-      md5: b611fb3c184cf9c8cace20d198ff679e
+      md5: b6ed0484fb240908d02bbd56d7a51362
       size: 192
     - path: outputs/wine/model.pt
       hash: md5
-      md5: 08635ec784ccbcc0f29aef6b136c559b
+      md5: 2616ba61a4bf44662075381af15cd6d9
       size: 5181
   export_wine:
     cmd: uv run python -m mlops_homework.export_onnx --checkpoint 
@@ -80,12 +80,12 @@ stages:
     deps:
     - path: outputs/wine/model.pt
       hash: md5
-      md5: 08635ec784ccbcc0f29aef6b136c559b
+      md5: 2616ba61a4bf44662075381af15cd6d9
       size: 5181
     - path: pyproject.toml
       hash: md5
-      md5: abe0c649ddbe17ae2802fb1cdafea7cd
-      size: 626
+      md5: c7e78c9d86ccc57c2c450ae46652ccfa
+      size: 803
     - path: src/mlops_homework/export_onnx.py
       hash: md5
       md5: 7737aab808bdb4c6312c2a0612f85f8f
@@ -100,14 +100,14 @@ stages:
       size: 865
     - path: uv.lock
       hash: md5
-      md5: 63e62982d826b4db250a81ec95dd4f3d
-      size: 846804
+      md5: 35dda338e6ac3295d5cc0e4b1e18de4d
+      size: 733572
     outs:
     - path: outputs/onnx/wine.onnx
       hash: md5
-      md5: 77b54c2b6a8766b796b1f9ef2dbd844e
-      size: 11174
+      md5: 11867fbd9a10368eef1256edef205bc3
+      size: 11118
     - path: outputs/onnx/wine.validation.json
       hash: md5
-      md5: d4c0845c38548d9adf4088ec184161f9
+      md5: 4251ac61ff02b5cbea056ec6eb818ab2
       size: 539

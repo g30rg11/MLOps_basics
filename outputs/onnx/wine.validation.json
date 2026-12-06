@@ -1,6 +1,6 @@
 {
-  "checkpoint_sha256": "d2f8cfc38e1f4e3f2031baf833e15f66f6ede4b8d3f117d619bc7b188d434e5b",
-  "onnx_sha256": "9682df629779fa770c8110379492a9475f34990e0d2192403b961ef766b2115d",
+  "checkpoint_sha256": "712fed4bc7d7ab45a9f413a270ab9fb963ea8410f9645aada1c725d2909d9be1",
+  "onnx_sha256": "e81bc5c94e98297ae1fd5086599f5ec097da1858c0746409dd0bcf4b46a3fa2e",
   "input_name": "features",
   "input_dtype": "float64",
   "input_features": 13,
