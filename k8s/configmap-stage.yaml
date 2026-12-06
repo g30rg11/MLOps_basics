@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wine-api-config
+  namespace: stage
+data:
+  MODEL_PATH: "/models/wine.onnx"
+  APP_VERSION: "0.1.2"

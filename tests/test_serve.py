@@ -28,6 +28,11 @@ WINE_SAMPLE = [
 ]
 
 
+@pytest.fixture(autouse=True)
+def clear_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("API_KEY", raising=False)
+
+
 @pytest.fixture(scope="module")
 def model_path(tmp_path_factory: pytest.TempPathFactory) -> Path:
     directory = tmp_path_factory.mktemp("serve")
@@ -101,3 +106,48 @@ def test_predict_rejects_invalid_input(
         response = client.post("/predict", json={"features": features})
 
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("provided_key", "expected_status"),
+    [
+        (None, 401),
+        ("wrong-key", 401),
+        ("test-only-key", 200),
+    ],
+    ids=["missing-key", "wrong-key", "correct-key"],
+)
+def test_predict_checks_api_key(
+    model_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    provided_key: str | None,
+    expected_status: int,
+) -> None:
+    monkeypatch.setenv("API_KEY", "test-only-key")
+    headers = {"X-API-Key": provided_key} if provided_key is not None else {}
+
+    with TestClient(create_app(model_path)) as client:
+        response = client.post(
+            "/predict",
+            json={"features": [WINE_SAMPLE]},
+            headers=headers,
+        )
+
+    assert response.status_code == expected_status
+    if expected_status == 200:
+        assert len(response.json()["predictions"]) == 1
+    else:
+        assert response.json()["detail"] == "Missing or invalid API key"
+
+
+def test_health_does_not_require_api_key(
+    model_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("API_KEY", "test-only-key")
+
+    with TestClient(create_app(model_path)) as client:
+        response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"
