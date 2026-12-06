@@ -5,13 +5,16 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.165.0",
     "mlflow>=3.18.0",
     "numpy>=2.5.4",
     "onnx>=1.23.2",
     "onnxruntime>=1.32.0",
     "onnxscript>=0.7.2",
+    "pydantic>=2.14.1",
     "scikit-learn>=1.9.1",
     "torch>=2.15.0",
+    "uvicorn>=0.55.0",
 ]
 
 [project.scripts]
@@ -24,6 +27,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "dvc>=3.67.1",
+    "httpx2>=2.3.0",
     "hypothesis>=6.170.15",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",

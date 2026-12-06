@@ -296,6 +296,72 @@ docker compose down
 Проверено: обучение на 20 эпохах даёт test accuracy 0.9444.
 Удаления и повторного создания контейнера не влияет на результаты эксперимента, они остаются неизменными.
 
+## Kubernetes
+
+Создан локальный кластер kind: одна управляющая и три рабочих ноды.
+Версия Kubernetes — 1.36.4, образ узла закреплён по SHA256.
+
+Для модели Wine реализован API на FastAPI и ONNX Runtime
+
+Для API создан отдельный `Dockerfile.serve`, модель включается в образ при сборке.
+
+### Создание кластера
+
+```powershell
+kind create cluster --name mlops --config k8s/kind-config.yaml --wait 5m
+```
+
+### Сборка и загрузка образов
+
+Перед сборкой файл `outputs/onnx/wine.onnx` должен быть доступен
+локально. При необходимости восстановить его через `uv run dvc pull`.
+
+```powershell
+docker build -f Dockerfile.serve --build-arg APP_VERSION=0.1.0 -t mlops-wine-api:0.1.0 .
+docker build -f Dockerfile.serve --build-arg APP_VERSION=0.1.1 -t mlops-wine-api:0.1.1 .
+
+kind load docker-image mlops-wine-api:0.1.0 --name mlops
+kind load docker-image mlops-wine-api:0.1.1 --name mlops
+```
+
+### Развёртывание
+
+```powershell
+kubectl --context kind-mlops apply -f k8s/namespace-stage.yaml
+kubectl --context kind-mlops apply -f k8s/deployment.yaml
+kubectl --context kind-mlops apply -f k8s/service-stage.yaml
+
+kubectl --context kind-mlops apply -f k8s/namespace-production.yaml
+kubectl --context kind-mlops apply -f k8s/deployment-production.yaml
+kubectl --context kind-mlops apply -f k8s/service-production.yaml
+```
+
+Файлы применяются отдельно: `kind-config.yaml` предназначен для kind,
+а `pod-demo.yaml` — для отдельной демонстрации пода, созданного без Deployment.
+
+| Среда | Версия API | Адрес |
+|---|---|---|
+| stage | 0.1.1 | http://localhost:30080 |
+| production | 0.1.0 | http://localhost:30081 |
+
+В каждой среде работает Deployment с тремя репликами.
+Настроены startup, readiness и liveness probes, requests и limits.
+Service типа NodePort направляет запросы в готовые поды.
+
+### Выполненные проверки
+
+- Под, развернутый без Deployment, после удаления не восстанавливается.
+- Deployment восстанавливает удалённую реплику.
+- Масштабирование: 3 → 5 → 3.
+- При обновлении до версии с недоступным образом старые реплики продолжают
+  отвечать; выполнен успешный откат к прошлой версии.
+- Выполнено обновление API с 0.1.0 до 0.1.1.
+- Поды production пересозданы независимо от stage.
+- Предсказание через Service совпадает с локальным запуском.
+- Пройдены 48 тестов, Ruff и ty.
+
+Namespaces разделяют объекты по именам, но используют общие ноды.
+
 ## Выполненные задания
 
 - [x] **ДЗ 1:** создан Python-проект с uv, настроены Ruff и ty,
@@ -325,3 +391,6 @@ docker compose down
   настроены CPU-зависимости и сохранение результатов через bind mount,
   успешно выполнено обучение внутри контейнера.
 - [x] **ДЗ 9:** настроен Docker Compose для MLflow и обучения.
+- [x] **ДЗ 10:** создан Kubernetes кластер kind, развёрнут API
+  предсказаний Wine, проверены Service, реплики, самовосстановление,
+  масштабирование, обновление и откат, настроены stage и production.

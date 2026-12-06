@@ -10,7 +10,10 @@ __pycache__/
 .coverage*
 htmlcov/
 artifacts/
-outputs/
+outputs/*
+!outputs/onnx/
+outputs/onnx/*
+!outputs/onnx/wine.onnx
 data/
 reports/
 mlartifacts/
