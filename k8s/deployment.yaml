@@ -19,10 +19,38 @@ spec:
       labels:
         app: wine-api
     spec:
+      securityContext:
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: wine-models
       containers:
         - name: wine-api
-          image: mlops-wine-api:0.1.1
+          image: mlops-wine-api:0.1.2
           imagePullPolicy: IfNotPresent
+          env:
+            - name: MODEL_PATH
+              valueFrom:
+                configMapKeyRef:
+                  name: wine-api-config
+                  key: MODEL_PATH
+            - name: APP_VERSION
+              valueFrom:
+                configMapKeyRef:
+                  name: wine-api-config
+                  key: APP_VERSION
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: wine-api-secret
+                  key: API_KEY
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
           ports:
             - name: http
               containerPort: 8000

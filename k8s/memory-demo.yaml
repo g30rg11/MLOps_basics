@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: memory-demo
+  namespace: stage
+spec:
+  restartPolicy: Never
+  containers:
+    - name: memory-demo
+      image: mlops-wine-api:0.1.2
+      imagePullPolicy: IfNotPresent
+      command:
+        - python
+        - -c
+        - |
+          import time
+
+          chunks = []
+          while True:
+              chunks.append(bytearray(8 * 1024 * 1024))
+              print(f"Allocated {len(chunks) * 8} MiB", flush=True)
+              time.sleep(0.2)
+      resources:
+        requests:
+          cpu: 50m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi

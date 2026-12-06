@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cpu-demo
+  namespace: stage
+spec:
+  restartPolicy: Never
+  containers:
+    - name: cpu-demo
+      image: mlops-wine-api:0.1.2
+      imagePullPolicy: IfNotPresent
+      command:
+        - python
+        - -c
+        - |
+          import time
+          from pathlib import Path
+
+          stats = Path("/sys/fs/cgroup/cpu.stat")
+          print("BEFORE:", flush=True)
+          print(stats.read_text(), flush=True)
+
+          wall_start = time.perf_counter()
+          cpu_start = time.process_time()
+
+          while time.perf_counter() - wall_start < 20:
+              sum(i * i for i in range(10000))
+
+          print(
+              f"Wall seconds: {time.perf_counter() - wall_start:.2f}",
+              flush=True,
+          )
+          print(
+              f"CPU seconds: {time.process_time() - cpu_start:.2f}",
+              flush=True,
+          )
+          print("AFTER:", flush=True)
+          print(stats.read_text(), flush=True)
+      resources:
+        requests:
+          cpu: 50m
+          memory: 32Mi
+        limits:
+          cpu: 250m
+          memory: 64Mi
