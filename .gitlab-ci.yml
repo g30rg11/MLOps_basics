@@ -1,0 +1,12 @@
+stages:
+  - test
+  - build
+
+lint:
+  stage: test
+  image: python:3.12-slim
+  before_script:
+    - pip install uv
+    - uv sync --locked
+  script:
+    - uv run --no-sync ruff check .
