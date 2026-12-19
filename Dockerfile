@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.12-slim AS training
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
@@ -18,3 +18,10 @@ RUN uv sync --locked --no-dev --no-editable
 ENTRYPOINT ["mlops-homework"]
 
 CMD ["--epochs", "20", "--output-dir", "/app/artifacts"]
+
+# Keep Airflow and PyTorch in separate Python environments.
+FROM apache/airflow:3.4.1-python3.12 AS airflow
+COPY --from=training /app/.venv /app/.venv
+
+# Preserve the default image for training, MLflow and CI.
+FROM training AS default
