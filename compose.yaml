@@ -51,5 +51,26 @@ services:
     volumes:
       - ./artifacts/compose:/app/artifacts
 
+  airflow:
+    profiles: [airflow]
+    build:
+      context: .
+      target: airflow
+    command: standalone
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__PARALLELISM: "2"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      AIRFLOW_CONN_WINE_INPUT: '{"conn_type":"fs","extra":{"path":"/wine/input"}}'
+      TRAINING_EPOCHS: ${TRAINING_EPOCHS:-20}
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - airflow-data:/opt/airflow
+      - ./airflow/dags:/opt/airflow/dags:ro
+      - ./artifacts/airflow/input:/wine/input:ro
+      - ./artifacts/airflow/runs:/wine/runs
+
 volumes:
+  airflow-data:
   mlflow-data:

@@ -1,10 +1,13 @@
 from dataclasses import dataclass
+from pathlib import Path
 
 import torch
 from sklearn.datasets import load_wine
 from sklearn.model_selection import train_test_split
 from torch import Tensor
 from torch.utils.data import DataLoader, TensorDataset
+
+from mlops_homework.wine_csv import read_wine
 
 
 @dataclass
@@ -19,20 +22,26 @@ class WineData:
     scale: Tensor
 
 
-def prepare_wine(test_size: float = 0.2, seed: int = 42) -> WineData:
+def prepare_wine(
+    test_size: float = 0.2, seed: int = 42, input_csv: Path | None = None
+) -> WineData:
     """Split Wine data and fit normalization on training samples only."""
     if not 0 < test_size < 1:
         raise ValueError("test_size must be between 0 and 1")
 
-    dataset = load_wine()
-    features = torch.tensor(dataset.data, dtype=torch.float64)
-    labels = torch.tensor(dataset.target, dtype=torch.int64)
+    if input_csv is None:
+        dataset = load_wine()
+        raw_features, targets = dataset.data, dataset.target
+    else:
+        raw_features, targets = read_wine(input_csv)
+    features = torch.tensor(raw_features, dtype=torch.float64)
+    labels = torch.tensor(targets, dtype=torch.int64)
 
     train_ids, test_ids = train_test_split(
         list(range(len(labels))),
         test_size=test_size,
         random_state=seed,
-        stratify=dataset.target,
+        stratify=targets,
     )
 
     train_indices = torch.tensor(train_ids, dtype=torch.int64)

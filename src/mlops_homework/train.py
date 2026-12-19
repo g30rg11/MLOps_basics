@@ -21,6 +21,7 @@ def run_training(
     batch_size: int = 32,
     track: bool = False,
     run_name: str | None = None,
+    input_csv: Path | None = None,
 ) -> dict[str, float | int]:
     """Train on Wine, save results and optionally track with MLflow."""
     if epochs <= 0:
@@ -35,7 +36,7 @@ def run_training(
     torch.manual_seed(seed)
     torch.set_num_threads(1)
 
-    data = prepare_wine(seed=seed)
+    data = prepare_wine(seed=seed, input_csv=input_csv)
     train_loader = make_loader(
         data.x_train,
         data.y_train,
@@ -73,7 +74,9 @@ def run_training(
                     "train_samples": len(data.y_train),
                     "test_samples": len(data.y_test),
                     "optimizer": "Adam",
-                    "dataset": "sklearn.datasets.load_wine",
+                    "dataset": str(input_csv)
+                    if input_csv
+                    else "sklearn.datasets.load_wine",
                 }
             )
 
@@ -145,6 +148,7 @@ def main() -> None:
     parser.add_argument("--hidden-features", type=int, default=16)
     parser.add_argument("--learning-rate", type=float, default=0.01)
     parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--input-csv", type=Path)
     parser.add_argument("--track", action="store_true")
     parser.add_argument("--run-name", type=str, default=None)
     args = parser.parse_args()
@@ -161,6 +165,7 @@ def main() -> None:
         batch_size=args.batch_size,
         track=args.track,
         run_name=args.run_name,
+        input_csv=args.input_csv,
     )
     print(json.dumps(metrics, indent=2, allow_nan=False))
 
