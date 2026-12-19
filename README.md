@@ -471,6 +471,131 @@ Docker-образ собирается из существующего Dockerfil
 Проверена совместимость проекта с Python 3.12 и 3.13.
 Сформированы и сохранены отчёты о тестировании и покрытии.
 
+## Helm — управление развёртыванием Wine API
+
+Для развёртывания Wine API в Kubernetes создан собственный
+Helm Chart. Использована версия Helm 4.3.3.
+
+### Структура чарта
+
+```text
+helm/wine-api/
+├── Chart.yaml
+├── values.yaml
+├── values-stage.yaml
+├── values-production.yaml
+└── templates/
+    ├── deployment.yaml
+    ├── service.yaml
+    ├── configmap.yaml
+    ├── _helpers.tpl
+    └── tests/
+        └── test-connection.yaml
+```
+
+### Конфигурации окружений
+
+| Параметр | Stage | Production |
+|---|---|---|
+| Версия приложения | 0.1.2 | 0.1.0 |
+| Реплики | 2 | 3 |
+| Service | ClusterIP | ClusterIP |
+| ConfigMap | Включён | Отключён |
+| Secret | Подключён | Отключён |
+| PVC | Подключён | Отключён |
+
+Реализована параметризация образа, количества реплик,
+сетевых портов, ресурсов CPU и памяти, startupProbe,
+readinessProbe и livenessProbe.
+
+### Проверка чарта
+
+```powershell
+helm lint ./helm/wine-api
+helm lint ./helm/wine-api -f ./helm/wine-api/values-stage.yaml
+helm lint ./helm/wine-api -f ./helm/wine-api/values-production.yaml
+```
+
+### Генерация Kubernetes-манифестов
+
+```powershell
+helm template wine-api ./helm/wine-api -f ./helm/wine-api/values-stage.yaml
+helm template wine-api ./helm/wine-api -f ./helm/wine-api/values-production.yaml
+```
+
+Проверен приоритет параметров values.yaml, дополнительных
+файлов окружений и аргумента --set.
+
+### Установка релиза
+
+Для экспериментов используется отдельный namespace helm-demo.
+Образ mlops-wine-api:0.1.2 предварительно загружен в kind.
+
+```powershell
+helm install wine-api ./helm/wine-api -n helm-demo --create-namespace --wait
+```
+
+### Обновление и масштабирование
+
+```powershell
+helm upgrade wine-api ./helm/wine-api -n helm-demo --set replicaCount=5 --wait
+helm history wine-api -n helm-demo
+```
+
+Выполнено масштабирование с трёх до пяти реплик.
+
+### Откат релиза
+
+```powershell
+helm rollback wine-api 2 -n helm-demo --wait
+```
+
+В рамках эксперимента выполнен откат ко второй ревизии.
+Количество реплик восстановлено до трёх.
+
+### ConfigMap, Secret и постоянное хранилище
+
+Для stage-конфигурации реализовано условное создание ConfigMap
+с переменными MODEL_PATH и APP_VERSION.
+
+API-ключ передаётся через существующий Kubernetes Secret
+wine-api-secret с ключом API_KEY. Значение ключа не хранится
+в Git и параметрах Helm.
+
+Модель Wine хранится на PVC wine-models объёмом 1 GiB
+с режимом доступа ReadWriteOnce и монтируется в /models
+в режиме только для чтения.
+
+Перед применением stage-конфигурации необходимо создать
+Secret и PVC в целевом namespace и загрузить wine.onnx
+в корень тома.
+
+```powershell
+helm upgrade wine-api ./helm/wine-api -n helm-demo -f ./helm/wine-api/values-stage.yaml --wait
+```
+
+### Тестирование релиза
+
+```powershell
+helm test wine-api -n helm-demo --logs
+kubectl port-forward -n helm-demo service/wine-api 8080:80
+```
+
+Проверена доступность GET /health и выполнение предсказаний
+через POST /predict.
+
+### Результаты экспериментов
+
+- Выполнено семь ревизий Helm-релиза.
+- Диагностирована и исправлена ошибка ImagePullBackOff.
+- Проверены масштабирование и rollback.
+- Проверена передача переменных окружения через ConfigMap.
+- Запросы без API-ключа и с неверным ключом возвращают HTTP 401.
+- Запрос с корректным ключом возвращает предсказание модели.
+- Контрольные суммы исходной модели и модели на PVC совпадают.
+- Обе реплики размещены на узле, к которому привязан локальный PV.
+- Helm Test выполнен успешно.
+
 ## Выполненные задания
 
 - [x] **ДЗ 1:** создан Python-проект с uv, настроены Ruff и ty,
@@ -511,3 +636,8 @@ Docker-образ собирается из существующего Dockerfil
   тестирование на Python 3.12 и 3.13, измерение покрытия,
   сохранение артефактов, сборка Docker-образа
   и smoke-тест обучения внутри контейнера.
+- [x] **ДЗ 13:** создан Helm Chart для Wine API.
+  Реализованы параметризация Kubernetes-манифестов,
+  конфигурации stage и production, подключение ConfigMap,
+  Secret и PVC. Проверены установка, обновление,
+  масштабирование, откат релиза и Helm Test.
