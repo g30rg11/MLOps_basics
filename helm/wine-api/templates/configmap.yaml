@@ -1,0 +1,11 @@
+{{- if .Values.configMap.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "wine-api.fullname" . }}-config
+  labels:
+    {{- include "wine-api.labels" . | nindent 4 }}
+data:
+  MODEL_PATH: {{ .Values.configMap.modelPath | quote }}
+  APP_VERSION: {{ .Values.image.tag | default .Chart.AppVersion | quote }}
+{{- end }}

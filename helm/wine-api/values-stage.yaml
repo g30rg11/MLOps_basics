@@ -1,0 +1,30 @@
+replicaCount: 2
+
+image:
+  tag: "0.1.2"
+
+service:
+  type: ClusterIP
+  port: 80
+
+configMap:
+  enabled: true
+
+secret:
+  enabled: true
+  existingSecret: wine-api-secret
+
+podSecurityContext:
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+
+volumes:
+  - name: models
+    persistentVolumeClaim:
+      claimName: wine-models
+
+volumeMounts:
+  - name: models
+    mountPath: /models
+    readOnly: true

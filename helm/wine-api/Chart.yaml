@@ -1,0 +1,6 @@
+apiVersion: v2
+name: wine-api
+description: Helm chart for Wine classification API using FastAPI and ONNX Runtime
+type: application
+version: 0.1.0
+appVersion: "0.1.2"
